@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeVault — Family Finance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ── PIN SCREEN ── -->
+  <div id="pin-screen" class="screen active">
+    <div class="pin-wrap">
+      <div class="pin-logo">
+        <span class="logo-icon">⌂</span>
+        <h1>HomeVault</h1>
+        <p>Your shared family finances</p>
+      </div>
+      <div class="pin-box">
+        <label>Enter PIN to continue</label>
+        <div class="pin-dots" id="pin-dots">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div class="pin-pad">
+          <button onclick="pinPress(1)">1</button><button onclick="pinPress(2)">2</button><button onclick="pinPress(3)">3</button>
+          <button onclick="pinPress(4)">4</button><button onclick="pinPress(5)">5</button><button onclick="pinPress(6)">6</button>
+          <button onclick="pinPress(7)">7</button><button onclick="pinPress(8)">8</button><button onclick="pinPress(9)">9</button>
+          <button class="pin-clear" onclick="pinClear()">⌫</button><button onclick="pinPress(0)">0</button><button class="pin-enter" onclick="pinSubmit()">→</button>
+        </div>
+        <p id="pin-error" class="pin-error hidden">Incorrect PIN. Try again.</p>
+        <p class="pin-hint">First time? Default PIN is <strong>1234</strong> — change it in Settings.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── APP SHELL ── -->
+  <div id="app" class="screen">
+
+    <nav class="sidebar">
+      <div class="nav-brand">
+        <span class="logo-icon-sm">⌂</span>
+        <span>HomeVault</span>
+      </div>
+      <div class="nav-links">
+        <a href="#" class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)">
+          <span class="nav-icon">◈</span> Dashboard
+        </a>
+        <a href="#" class="nav-item" data-page="expenses" onclick="showPage('expenses',this)">
+          <span class="nav-icon">↕</span> Expenses
+        </a>
+        <a href="#" class="nav-item" data-page="savings" onclick="showPage('savings',this)">
+          <span class="nav-icon">◎</span> Savings Goals
+        </a>
+        <a href="#" class="nav-item" data-page="bills" onclick="showPage('bills',this)">
+          <span class="nav-icon">◷</span> Shared Bills
+        </a>
+        <a href="#" class="nav-item" data-page="settings" onclick="showPage('settings',this)">
+          <span class="nav-icon">⚙</span> Settings
+        </a>
+      </div>
+      <button class="nav-logout" onclick="logout()">Lock</button>
+    </nav>
+
+    <main class="content">
+
+      <!-- MOBILE HEADER -->
+      <div class="mobile-header">
+        <span class="logo-icon-sm">⌂</span>
+        <span>HomeVault</span>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+      </div>
+
+      <!-- DASHBOARD PAGE -->
+      <div id="page-dashboard" class="page active">
+        <div class="page-header">
+          <div>
+            <h2 id="greet">Good morning 👋</h2>
+            <p class="subtitle">Here's where you both stand this month.</p>
+          </div>
+          <button class="btn-primary" onclick="showPage('expenses'); openAddModal('expense')">+ Add Entry</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card accent-red">
+            <div class="stat-label">Monthly Expenses</div>
+            <div class="stat-value" id="stat-expenses">$0.00</div>
+          </div>
+          <div class="stat-card accent-green">
+            <div class="stat-label">Total Savings</div>
+            <div class="stat-value" id="stat-savings">$0.00</div>
+          </div>
+          <div class="stat-card accent-blue">
+            <div class="stat-label">Bills Due This Month</div>
+            <div class="stat-value" id="stat-bills">$0.00</div>
+          </div>
+          <div class="stat-card accent-gold">
+            <div class="stat-label">Net Balance</div>
+            <div class="stat-value" id="stat-net">$0.00</div>
+          </div>
+        </div>
+
+        <div class="dash-cols">
+          <div class="card">
+            <div class="card-head"><h3>Recent Expenses</h3><a href="#" onclick="showPage('expenses',null)">View all →</a></div>
+            <div id="dash-recent-expenses"><p class="empty-msg">No expenses yet.</p></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Savings Progress</h3><a href="#" onclick="showPage('savings',null)">View all →</a></div>
+            <div id="dash-savings-goals"><p class="empty-msg">No goals yet.</p></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:1.5rem">
+          <div class="card-head"><h3>Upcoming Bills</h3><a href="#" onclick="showPage('bills',null)">View all →</a></div>
+          <div id="dash-bills"><p class="empty-msg">No bills added yet.</p></div>
+        </div>
+      </div>
+
+      <!-- EXPENSES PAGE -->
+      <div id="page-expenses" class="page">
+        <div class="page-header">
+          <div>
+            <h2>Expenses</h2>
+            <p class="subtitle">Track who paid what.</p>
+          </div>
+          <button class="btn-primary" onclick="openAddModal('expense')">+ Add Expense</button>
+        </div>
+        <div class="filter-bar">
+          <select id="exp-filter-month" onchange="renderExpenses()">
+            <option value="">All months</option>
+          </select>
+          <select id="exp-filter-person" onchange="renderExpenses()">
+            <option value="">All people</option>
+          </select>
+          <select id="exp-filter-cat" onchange="renderExpenses()">
+            <option value="">All categories</option>
+            <option>Housing</option><option>Food</option><option>Transport</option>
+            <option>Utilities</option><option>Health</option><option>Entertainment</option>
+            <option>Clothing</option><option>Other</option>
+          </select>
+        </div>
+        <div id="expenses-list"></div>
+      </div>
+
+      <!-- SAVINGS PAGE -->
+      <div id="page-savings" class="page">
+        <div class="page-header">
+          <div>
+            <h2>Savings Goals</h2>
+            <p class="subtitle">Track progress toward your goals.</p>
+          </div>
+          <button class="btn-primary" onclick="openAddModal('savings')">+ New Goal</button>
+        </div>
+        <div id="savings-list"></div>
+      </div>
+
+      <!-- BILLS PAGE -->
+      <div id="page-bills" class="page">
+        <div class="page-header">
+          <div>
+            <h2>Shared Bills</h2>
+            <p class="subtitle">Recurring costs you split together.</p>
+          </div>
+          <button class="btn-primary" onclick="openAddModal('bill')">+ Add Bill</button>
+        </div>
+        <div id="bills-list"></div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div id="page-settings" class="page">
+        <div class="page-header"><div><h2>Settings</h2><p class="subtitle">Customize your HomeVault.</p></div></div>
+
+        <div class="settings-grid">
+          <div class="card">
+            <h3>Names</h3>
+            <div class="form-group"><label>Person 1</label><input type="text" id="set-p1" placeholder="e.g. Vian" /></div>
+            <div class="form-group"><label>Person 2</label><input type="text" id="set-p2" placeholder="e.g. Husband" /></div>
+            <button class="btn-primary" onclick="saveNames()">Save Names</button>
+          </div>
+          <div class="card">
+            <h3>Change PIN</h3>
+            <div class="form-group"><label>Current PIN</label><input type="password" id="set-pin-old" maxlength="4" /></div>
+            <div class="form-group"><label>New PIN (4 digits)</label><input type="password" id="set-pin-new" maxlength="4" /></div>
+            <div class="form-group"><label>Confirm New PIN</label><input type="password" id="set-pin-confirm" maxlength="4" /></div>
+            <button class="btn-primary" onclick="changePIN()">Update PIN</button>
+            <p id="pin-change-msg" class="msg hidden"></p>
+          </div>
+          <div class="card">
+            <h3>Supabase Connection</h3>
+            <p class="hint-text">Connect to Supabase so both of you share the same data from any device.</p>
+            <div class="form-group"><label>Supabase URL</label><input type="text" id="set-sb-url" placeholder="https://xxxx.supabase.co" /></div>
+            <div class="form-group"><label>Anon Key</label><input type="text" id="set-sb-key" placeholder="eyJ..." /></div>
+            <button class="btn-primary" onclick="saveSupabase()">Save & Connect</button>
+            <p id="sb-status" class="msg hidden"></p>
+          </div>
+          <div class="card danger-card">
+            <h3>Danger Zone</h3>
+            <p class="hint-text">This will permanently delete all data stored locally.</p>
+            <button class="btn-danger" onclick="clearAll()">Clear All Data</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ── MODAL ── -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+    <div class="modal" id="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">Add Expense</h3>
+        <button onclick="closeModal(true)">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
